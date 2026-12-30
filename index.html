@@ -397,6 +397,14 @@
       <textarea id="addExample" placeholder="es. I look forward to meeting you tomorrow."></textarea>
 
       <button class="btn-primary btn-block" style="margin-top:12px;" onclick="addCard()">+ Salva nel contenitore</button>
+
+      <div style="border-top:1px dashed var(--border); margin-top:16px; padding-top:14px;">
+        <strong>Importa più parole insieme</strong>
+        <div class="muted" style="margin-top:3px;">Una per riga nel formato <code>inglese=italiano</code> (opzionale: <code>inglese=italiano=frase esempio</code>)</div>
+        <label for="bulkWordsInput">Elenco da incollare</label>
+        <textarea id="bulkWordsInput" style="min-height:110px;" placeholder="look forward to=non vedere l'ora di&#10;get along with=andare d'accordo con&#10;give up=arrendersi=Never give up on your goals."></textarea>
+        <button class="btn-secondary btn-block" style="margin-top:10px;" onclick="addBulkCards()">+ Aggiungi elenco al contenitore</button>
+      </div>
     </div>
 
     <!-- Lista Parole -->
@@ -553,6 +561,47 @@
     showToast(`Box azzerati per "${deck.name}"`);
   }
 
+  function renameDeck(deckId) {
+    const deck = state.decks.find(d => d.id === deckId);
+    if (!deck) return;
+    const nextName = prompt('Nuovo nome del contenitore:', deck.name);
+    if (nextName === null) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      showToast('Inserisci un nome valido');
+      return;
+    }
+    if (state.decks.some(d => d.id !== deckId && d.name.toLowerCase() === trimmed.toLowerCase())) {
+      showToast('Esiste già un contenitore con questo nome');
+      return;
+    }
+    deck.name = trimmed;
+    saveState();
+    populateDeckSelects();
+    renderDecksList();
+    renderWordsList();
+    if (currentCardId) pickNextCard();
+    showToast(`Contenitore rinominato in "${trimmed}"`);
+  }
+
+  function clearDeck(deckId) {
+    const deck = state.decks.find(d => d.id === deckId);
+    if (!deck) return;
+    const count = state.cards.filter(c => c.deckId === deckId).length;
+    if (count === 0) {
+      showToast('Il contenitore è già vuoto');
+      return;
+    }
+    if (!confirm(`Svuotare "${deck.name}" eliminando tutte le ${count} parole al suo interno?`)) return;
+
+    state.cards = state.cards.filter(c => c.deckId !== deckId);
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    if (currentCardId) pickNextCard();
+    showToast(`Svuotato "${deck.name}"`);
+  }
+
   function deleteDeck(deckId) {
     if (state.decks.length <= 1) {
       showToast('Devi tenere almeno un contenitore');
@@ -586,7 +635,9 @@
               <div class="muted">${count} parole${revCount ? ` · ${revCount} da ripassare` : ''}</div>
             </div>
             <div class="row" style="gap:6px;">
+              <button class="btn-secondary btn-sm" onclick="renameDeck('${d.id}')">✎ Rinomina</button>
               <button class="btn-secondary btn-sm" onclick="resetDeckBoxes('${d.id}')">↺ Box 0</button>
+              <button class="btn-secondary btn-sm" onclick="clearDeck('${d.id}')">🧹 Svuota</button>
               <button class="btn-secondary btn-sm" onclick="exportSingleDeckJSON('${d.id}')">⬇ JSON</button>
               <button class="btn-danger btn-sm" onclick="deleteDeck('${d.id}')">🗑</button>
             </div>
@@ -628,6 +679,69 @@
     renderDecksList();
     renderWordsList();
     showToast('Parola salvata');
+  }
+
+  function addBulkCards() {
+    const deckId = document.getElementById('addDeckSelect').value;
+    const raw = document.getElementById('bulkWordsInput').value || '';
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    if (lines.length === 0) {
+      showToast('Incolla almeno una riga inglese=italiano');
+      return;
+    }
+
+    let added = 0;
+    let skipped = 0;
+
+    lines.forEach(line => {
+      const parts = line.split('=');
+      if (parts.length < 2) {
+        skipped++;
+        return;
+      }
+      const en = parts[0].trim();
+      const it = parts[1].trim();
+      const example = parts.slice(2).join('=').trim();
+
+      if (!en || !it) {
+        skipped++;
+        return;
+      }
+
+      const exists = state.cards.some(c =>
+        c.deckId === deckId && c.en.toLowerCase() === en.toLowerCase()
+      );
+      if (exists) {
+        skipped++;
+        return;
+      }
+
+      state.cards.unshift({
+        id: uid(),
+        deckId,
+        en,
+        it,
+        example,
+        box: 0,
+        reviewSoon: false,
+        createdAt: Date.now(),
+        lastReviewedAt: 0
+      });
+      added++;
+    });
+
+    if (added > 0) {
+      document.getElementById('bulkWordsInput').value = '';
+      saveState();
+      renderDecksList();
+      renderWordsList();
+    }
+
+    const msg = skipped > 0
+      ? `Aggiunte ${added} parole (${skipped} saltate/duplicate)`
+      : `Aggiunte ${added} parole`;
+    showToast(msg);
   }
 
   function toggleManageReviewFilter() {
