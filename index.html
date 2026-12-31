@@ -1,0 +1,2087 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Ripasso Inglese v2" />
+  <title>Ripasso d'inglese</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --ok: #16a34a;
+      --ok-bg: #f0fdf4;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 16px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    header h1 {
+      margin: 0 0 12px;
+      font-size: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .app-version {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .powered-by {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary);
+      box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+    }
+
+    main {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .between { justify-content: space-between; }
+
+    select, input, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { resize: vertical; min-height: 60px; }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:active { background: var(--primary-dark); }
+    .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-ok { background: var(--ok); color: #fff; }
+    .btn-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid #fde68a; }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .btn-sm { padding: 7px 10px; font-size: 0.84rem; border-radius: 8px; }
+    .btn-block { width: 100%; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-review {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fde68a;
+    }
+
+    .flashcard {
+      text-align: center;
+      padding: 26px 18px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .word-main {
+      font-size: 1.7rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .example-text {
+      font-size: 1rem;
+      color: var(--muted);
+      font-style: italic;
+      line-height: 1.45;
+      background: var(--bg);
+      padding: 10px 12px;
+      border-radius: 10px;
+    }
+
+    .answer-box {
+      border-top: 1px dashed var(--border);
+      padding-top: 14px;
+      margin-top: 6px;
+    }
+
+    .guess-wrap {
+      margin-top: 6px;
+      text-align: left;
+    }
+
+    .guess-feedback {
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .guess-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid #bbf7d0;
+    }
+
+    .guess-diff {
+      background: var(--warn-bg);
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+
+    .translation-main {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .controls-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .edit-box {
+      border-top: 1px dashed var(--border);
+      margin-top: 12px;
+      padding-top: 12px;
+      text-align: left;
+    }
+
+    .controls-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .deck-item {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fafcff;
+    }
+
+    .word-item {
+      border-top: 1px solid var(--border);
+      padding: 12px 0;
+    }
+
+    .word-item:first-child { border-top: none; }
+
+    .grammar-filter-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .tense-card {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .tense-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0 0 6px;
+    }
+
+    .tense-meta {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      margin-top: 6px;
+    }
+
+    .tense-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 0.87rem;
+    }
+
+    .tense-box {
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 8px 10px;
+    }
+
+    .signal-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+
+    .signal-pill {
+      background: #eef2ff;
+      color: #3730a3;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+    }
+
+    .archive-panel {
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .archive-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+    }
+
+    .archive-item:first-child { border-top: none; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      z-index: 100;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      display: none;
+    }
+
+    .muted { color: var(--muted); font-size: 0.88rem; }
+    .hidden { display: none !important; }
+    .file-input { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span class="title-wrap"><span>🇬🇧 Ripasso d'inglese</span><span class="app-version">v.1.0</span></span>
+    <span class="header-meta">
+      <span class="muted" id="headerCount">0 parole</span>
+      <span class="powered-by">powered by Mito</span>
+    </span>
+  </h1>
+  <div class="tabs">
+    <button class="tab-btn active" id="tabPractice" onclick="switchTab('practice')">Esercitati</button>
+    <button class="tab-btn" id="tabManage" onclick="switchTab('manage')">Le mie parole</button>
+    <button class="tab-btn" id="tabGrammar" onclick="switchTab('grammar')">Regole di grammatica</button>
+  </div>
+</header>
+
+<main>
+  <!-- SEZIONE ESERCITATI -->
+  <section id="sectionPractice">
+    <div class="card">
+      <div class="row" style="gap: 10px;">
+        <div style="flex: 1; min-width: 150px;">
+          <label style="margin-top:0;">Contenitore</label>
+          <select id="practiceDeckSelect" onchange="resetSessionAndPick()"></select>
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+          <label style="margin-top:0;">Filtro studio</label>
+          <select id="practiceModeSelect" onchange="resetSessionAndPick()">
+            <option value="all">Tutte (solo contenitore scelto)</option>
+            <option value="review">Sbagliate (solo contenitore scelto)</option>
+          </select>
+        </div>
+        <div style="flex: 1; min-width: 150px;">
+          <label style="margin-top:0;">Direzione</label>
+          <select id="practiceDirectionSelect" onchange="resetSessionAndPick()">
+            <option value="en-it">Inglese → Italiano</option>
+            <option value="it-en">Italiano → Inglese</option>
+          </select>
+        </div>
+        <div style="flex: 1; min-width: 180px;">
+          <label style="margin-top:0;">Voce inglese</label>
+          <select id="voiceSelect" onchange="onVoiceSelectChange()"></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="practiceCardContainer" class="card flashcard">
+      <div class="row between">
+        <span class="badge" id="cardDeckBadge">Mazzo</span>
+        <div class="row" style="gap:6px;">
+          <span class="badge badge-review hidden" id="cardReviewBadge">Da ripassare</span>
+          <span class="badge" id="cardBoxBadge">Box 0</span>
+        </div>
+      </div>
+
+      <div class="word-main" id="cardEn">...</div>
+
+      <div id="cardExampleWrap" class="hidden">
+        <div class="example-text" id="cardExample"></div>
+      </div>
+
+      <div class="row" style="justify-content:center;">
+        <button class="btn-secondary btn-sm" onclick="speakCurrent()">🔊 Pronuncia</button>
+        <button class="btn-secondary btn-sm" onclick="compareTranslation('word')">🌐 Traduci parola</button>
+        <button class="btn-secondary btn-sm" id="btnTranslateSentence" onclick="compareTranslation('sentence')">🌐 Traduci frase</button>
+      </div>
+
+      <div class="guess-wrap" id="guessWrap">
+        <label for="guessInput" id="guessLabel" style="margin-top:0;">Prova a scrivere la traduzione in italiano (facoltativo)</label>
+        <input type="text" id="guessInput" placeholder="Scrivi qui il tuo tentativo..." autocomplete="off" autocapitalize="sentences" onkeydown="if(event.key==='Enter'){event.preventDefault();revealAnswer();}" />
+      </div>
+
+      <button class="btn-primary btn-block" id="btnShowAnswer" onclick="revealAnswer()">Mostra risposta</button>
+
+      <div id="answerSection" class="answer-box hidden">
+        <div id="guessFeedback" class="guess-feedback hidden"></div>
+        <div class="translation-main" id="cardIt">...</div>
+        <div class="muted" id="cardNote" style="margin-top:6px;"></div>
+
+        <div class="controls-grid">
+          <button class="btn-warn" onclick="answerCard('retry')">↻ Sbagliata / Ripassa</button>
+          <button class="btn-ok" onclick="answerCard('good')">✓ La ricordo</button>
+        </div>
+        <div class="controls-3">
+          <button class="btn-secondary btn-sm" onclick="toggleReviewFlagCurrent()">🔖 Segna da ripassare</button>
+          <button class="btn-secondary btn-sm" onclick="toggleEditCurrentCard()">✎ Modifica</button>
+          <button class="btn-danger btn-sm" onclick="deleteCurrentCard()">🗑 Elimina parola</button>
+        </div>
+        <button class="btn-primary btn-block btn-sm" style="margin-top:8px;" onclick="archiveCurrentCardRemember()">📌 Segna come da ricordare</button>
+
+        <div id="editCardBox" class="edit-box hidden">
+          <strong>Modifica scheda</strong>
+          <label for="editDeckSelect">Contenitore</label>
+          <select id="editDeckSelect"></select>
+
+          <label for="editEn">Parola o espressione in inglese *</label>
+          <input type="text" id="editEn" />
+
+          <label for="editIt">Traduzione in italiano *</label>
+          <input type="text" id="editIt" />
+
+          <label for="editExample">Frase di esempio (facoltativa)</label>
+          <textarea id="editExample"></textarea>
+
+          <div class="controls-grid" style="margin-top:10px;">
+            <button class="btn-secondary btn-sm" onclick="toggleEditCurrentCard(false)">Annulla</button>
+            <button class="btn-primary btn-sm" onclick="saveCurrentCardEdit()">Salva modifiche</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="emptyPracticeCard" class="card hidden" style="text-align:center;">
+      <p class="muted" id="emptyPracticeMsg">Nessuna parola in questo contenitore.</p>
+      <button class="btn-primary" onclick="switchTab('manage')">Aggiungi parole</button>
+    </div>
+
+    <div class="card archive-panel" id="rememberArchiveCard">
+      <div id="rememberArchiveList" class="hidden" style="margin-bottom:12px;"></div>
+      <button class="btn-secondary btn-block" id="btnToggleRememberArchive" onclick="toggleRememberArchivePanel()">📌 Parole da ricordare (0)</button>
+    </div>
+  </section>
+
+  <!-- SEZIONE LE MIE PAROLE -->
+  <section id="sectionManage" class="hidden">
+    <!-- Gestione Contenitori -->
+    <div class="card">
+      <div class="row between" style="margin-bottom:10px;">
+        <strong>Contenitori</strong>
+        <button class="btn-secondary btn-sm" onclick="exportAllJSON()">⬇ Esporta tutto</button>
+      </div>
+
+      <div class="row" style="margin-bottom:12px; flex-wrap:nowrap;">
+        <input type="text" id="newDeckName" placeholder="Nuovo contenitore (es. Viaggi)" />
+        <button class="btn-primary" onclick="addDeck()">Crea</button>
+      </div>
+
+      <div id="decksList"></div>
+
+      <div class="row" style="margin-top:10px;">
+        <button class="btn-secondary btn-sm" onclick="document.getElementById('importFileInput').click()">⬆ Importa JSON (totale o singolo contenitore)</button>
+        <input type="file" id="importFileInput" class="file-input" accept=".json,application/json" onchange="handleImportJSON(event)" />
+      </div>
+    </div>
+
+    <!-- Aggiungi Parola -->
+    <div class="card">
+      <strong>Aggiungi nuova parola o frase</strong>
+      <label>Contenitore</label>
+      <select id="addDeckSelect"></select>
+
+      <label>Parola o espressione in inglese *</label>
+      <input type="text" id="addEn" placeholder="es. Look forward to" />
+
+      <label>Traduzione in italiano *</label>
+      <input type="text" id="addIt" placeholder="es. Non vedere l'ora di" />
+
+      <label>Frase di esempio (facoltativa)</label>
+      <textarea id="addExample" placeholder="es. I look forward to meeting you tomorrow."></textarea>
+
+      <button class="btn-primary btn-block" style="margin-top:12px;" onclick="addCard()">+ Salva nel contenitore</button>
+
+      <div style="border-top:1px dashed var(--border); margin-top:16px; padding-top:14px;">
+        <strong>Importa più parole insieme</strong>
+        <div class="muted" style="margin-top:3px;">Una per riga nel formato <code>inglese=italiano</code> (opzionale: <code>inglese=italiano=frase esempio</code>)</div>
+        <label for="bulkWordsInput">Elenco da incollare</label>
+        <textarea id="bulkWordsInput" style="min-height:110px;" placeholder=""></textarea>
+        <button class="btn-primary btn-block" style="margin-top:10px;" onclick="addBulkCards()">+ Aggiungi elenco al contenitore</button>
+      </div>
+    </div>
+
+    <!-- Lista Parole -->
+    <div class="card">
+      <div class="row between">
+        <strong>Elenco parole</strong>
+        <button class="btn-secondary btn-sm" id="btnToggleReviewFilter" onclick="toggleManageReviewFilter()">Solo da ripassare</button>
+      </div>
+
+      <div class="row" style="margin-top:10px;">
+        <select id="manageDeckFilter" onchange="renderWordsList()"></select>
+      </div>
+
+      <div id="wordsList" style="margin-top:10px;"></div>
+    </div>
+  </section>
+
+  <!-- SEZIONE REGOLE DI GRAMMATICA -->
+  <section id="sectionGrammar" class="hidden">
+    <div class="card">
+      <div class="row between" style="margin-bottom:8px;">
+        <strong>Tabella dei tempi verbali inglesi</strong>
+        <span class="badge">15 tempi · 8 modali</span>
+      </div>
+      <div class="muted">
+        Scheda rapida basata su <em>englisch-hilfen.de</em>: uso, parole segnale, struttura, forma affermativa, negativa e interrogativa.
+      </div>
+
+      <div class="grammar-filter-bar" style="margin-top:12px;">
+        <button class="chip-btn active" data-gfilter="all" onclick="setGrammarFilter('all')">Tutti</button>
+        <button class="chip-btn" data-gfilter="present" onclick="setGrammarFilter('present')">Presente</button>
+        <button class="chip-btn" data-gfilter="past" onclick="setGrammarFilter('past')">Passato</button>
+        <button class="chip-btn" data-gfilter="future" onclick="setGrammarFilter('future')">Futuro</button>
+        <button class="chip-btn" data-gfilter="conditional" onclick="setGrammarFilter('conditional')">Condizionale</button>
+        <button class="chip-btn" data-gfilter="modals" onclick="setGrammarFilter('modals')">Modali</button>
+      </div>
+
+      <input type="text" id="grammarSearch" placeholder="Cerca tempo, modale, parola segnale o esempio (es. must, should, since)..." oninput="renderGrammarTable()" />
+    </div>
+
+    <div id="grammarList"></div>
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const STORAGE_KEY = 'ripasso_inglese_data_v2';
+
+  let state = {
+    decks: [],
+    cards: []
+  };
+
+  let currentCardId = null;
+  let manageOnlyReview = false;
+  let rememberArchive = [];
+  let rememberArchiveOpen = false;
+
+  function uid() {
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 2400);
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.decks) && Array.isArray(parsed.cards)) {
+          state = parsed;
+        }
+      }
+    } catch (e) {
+      console.error('Errore lettura localStorage', e);
+    }
+
+    try {
+      const rawArch = localStorage.getItem(STORAGE_KEY + '_remember_archive');
+      if (rawArch) {
+        const parsedArch = JSON.parse(rawArch);
+        if (Array.isArray(parsedArch)) rememberArchive = parsedArch;
+      }
+    } catch (e) {
+      console.error('Errore lettura archivio da ricordare', e);
+    }
+
+    if (state.decks.length === 0) {
+      state.decks.push({ id: 'default', name: 'Generale' });
+      saveState();
+    }
+    renderRememberArchive();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(STORAGE_KEY + '_remember_archive', JSON.stringify(rememberArchive));
+    updateHeaderCount();
+    renderRememberArchive();
+  }
+
+  function getDeckProgressStats() {
+    const deckSel = document.getElementById('practiceDeckSelect');
+    const deckId = deckSel ? deckSel.value : 'all';
+    const modeSel = document.getElementById('practiceModeSelect');
+    const mode = modeSel ? modeSel.value : 'all';
+
+    let pool = state.cards.slice();
+    if (deckId && deckId !== 'all') {
+      pool = pool.filter(c => c.deckId === deckId);
+    }
+    if (mode === 'review') {
+      pool = pool.filter(c => c.reviewSoon);
+    }
+
+    const total = pool.length;
+    const done = pool.filter(c => (c.lastReviewedAt || 0) > 0 || (c.box || 0) > 0).length;
+    return { deckId, total, done };
+  }
+
+  function updateHeaderCount() {
+    const rev = state.cards.filter(c => c.reviewSoon).length;
+    const { deckId, total, done } = getDeckProgressStats();
+    const label = deckId && deckId !== 'all' ? 'contenitore' : 'totale';
+    const baseText = `${done}/${total} fatte (${label})`;
+    document.getElementById('headerCount').textContent =
+      baseText + (rev > 0 ? ` · ${rev} da ripassare` : '');
+  }
+
+  function getDeckName(deckId) {
+    const d = state.decks.find(x => x.id === deckId);
+    return d ? d.name : 'Generale';
+  }
+
+  function switchTab(tab) {
+    const isPractice = tab === 'practice';
+    const isManage = tab === 'manage';
+    const isGrammar = tab === 'grammar';
+
+    document.getElementById('sectionPractice').classList.toggle('hidden', !isPractice);
+    document.getElementById('sectionManage').classList.toggle('hidden', !isManage);
+    document.getElementById('sectionGrammar').classList.toggle('hidden', !isGrammar);
+
+    document.getElementById('tabPractice').classList.toggle('active', isPractice);
+    document.getElementById('tabManage').classList.toggle('active', isManage);
+    document.getElementById('tabGrammar').classList.toggle('active', isGrammar);
+
+    populateDeckSelects();
+    if (isPractice) {
+      pickNextCard();
+    } else if (isManage) {
+      renderDecksList();
+      renderWordsList();
+    } else {
+      renderGrammarTable();
+    }
+  }
+
+  function populateDeckSelects() {
+    const pSel = document.getElementById('practiceDeckSelect');
+    const aSel = document.getElementById('addDeckSelect');
+    const mSel = document.getElementById('manageDeckFilter');
+    const eSel = document.getElementById('editDeckSelect');
+
+    const prevP = pSel.value || 'all';
+    const prevA = aSel.value || state.decks[0]?.id;
+    const prevM = mSel.value || 'all';
+    const prevE = eSel ? (eSel.value || state.decks[0]?.id) : state.decks[0]?.id;
+
+    pSel.innerHTML = `<option value="all">Tutti i contenitori (parole e frasi)</option>` +
+      state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+    pSel.value = state.decks.some(d => d.id === prevP) || prevP === 'all' ? prevP : 'all';
+
+    aSel.innerHTML = state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+    aSel.value = state.decks.some(d => d.id === prevA) ? prevA : state.decks[0]?.id;
+
+    mSel.innerHTML = `<option value="all">Tutti i contenitori</option>` +
+      state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+    mSel.value = state.decks.some(d => d.id === prevM) || prevM === 'all' ? prevM : 'all';
+
+    if (eSel) {
+      eSel.innerHTML = state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+      eSel.value = state.decks.some(d => d.id === prevE) ? prevE : state.decks[0]?.id;
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // --- CONTENITORI ---
+  function addDeck() {
+    const input = document.getElementById('newDeckName');
+    const name = input.value.trim();
+    if (!name) return;
+    if (state.decks.some(d => d.name.toLowerCase() === name.toLowerCase())) {
+      showToast('Esiste già un contenitore con questo nome');
+      return;
+    }
+    state.decks.push({ id: uid(), name });
+    input.value = '';
+    saveState();
+    populateDeckSelects();
+    renderDecksList();
+    showToast('Contenitore creato');
+  }
+
+  function resetDeckBoxes(deckId) {
+    const deck = state.decks.find(d => d.id === deckId);
+    if (!deck) return;
+    const count = state.cards.filter(c => c.deckId === deckId).length;
+    if (!confirm(`Riportare a Box 0 tutte le ${count} parole di "${deck.name}"?`)) return;
+
+    state.cards = state.cards.map(c =>
+      c.deckId === deckId ? { ...c, box: 0, reviewSoon: false } : c
+    );
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    if (currentCardId) pickNextCard();
+    showToast(`Box azzerati per "${deck.name}"`);
+  }
+
+  function renameDeck(deckId) {
+    const deck = state.decks.find(d => d.id === deckId);
+    if (!deck) return;
+    const nextName = prompt('Nuovo nome del contenitore:', deck.name);
+    if (nextName === null) return;
+    const trimmed = nextName.trim();
+    if (!trimmed) {
+      showToast('Inserisci un nome valido');
+      return;
+    }
+    if (state.decks.some(d => d.id !== deckId && d.name.toLowerCase() === trimmed.toLowerCase())) {
+      showToast('Esiste già un contenitore con questo nome');
+      return;
+    }
+    deck.name = trimmed;
+    saveState();
+    populateDeckSelects();
+    renderDecksList();
+    renderWordsList();
+    if (currentCardId) pickNextCard();
+    showToast(`Contenitore rinominato in "${trimmed}"`);
+  }
+
+  function clearDeck(deckId) {
+    const deck = state.decks.find(d => d.id === deckId);
+    if (!deck) return;
+    const count = state.cards.filter(c => c.deckId === deckId).length;
+    if (count === 0) {
+      showToast('Il contenitore è già vuoto');
+      return;
+    }
+    if (!confirm(`Svuotare "${deck.name}" eliminando tutte le ${count} parole al suo interno?`)) return;
+
+    state.cards = state.cards.filter(c => c.deckId !== deckId);
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    if (currentCardId) pickNextCard();
+    showToast(`Svuotato "${deck.name}"`);
+  }
+
+  function deleteDeck(deckId) {
+    if (state.decks.length <= 1) {
+      showToast('Devi tenere almeno un contenitore');
+      return;
+    }
+    const count = state.cards.filter(c => c.deckId === deckId).length;
+    const msg = count > 0
+      ? `Eliminare questo contenitore e le ${count} parole al suo interno?`
+      : 'Eliminare questo contenitore vuoto?';
+    if (!confirm(msg)) return;
+
+    state.decks = state.decks.filter(d => d.id !== deckId);
+    state.cards = state.cards.filter(c => c.deckId !== deckId);
+    saveState();
+    populateDeckSelects();
+    renderDecksList();
+    renderWordsList();
+    showToast('Contenitore eliminato');
+  }
+
+  function renderDecksList() {
+    const container = document.getElementById('decksList');
+    container.innerHTML = state.decks.map(d => {
+      const count = state.cards.filter(c => c.deckId === d.id).length;
+      const revCount = state.cards.filter(c => c.deckId === d.id && c.reviewSoon).length;
+      return `
+        <div class="deck-item">
+          <div class="row between">
+            <div>
+              <strong>${escapeHtml(d.name)}</strong>
+              <div class="muted">${count} parole${revCount ? ` · ${revCount} da ripassare` : ''}</div>
+            </div>
+            <div class="row" style="gap:6px;">
+              <button class="btn-secondary btn-sm" onclick="renameDeck('${d.id}')">✎ Rinomina</button>
+              <button class="btn-secondary btn-sm" onclick="resetDeckBoxes('${d.id}')">↺ Box 0</button>
+              <button class="btn-secondary btn-sm" onclick="clearDeck('${d.id}')">🧹 Svuota</button>
+              <button class="btn-secondary btn-sm" onclick="exportSingleDeckJSON('${d.id}')">⬇ JSON</button>
+              <button class="btn-danger btn-sm" onclick="deleteDeck('${d.id}')">🗑</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // --- CARTE ---
+  function addCard() {
+    const deckId = document.getElementById('addDeckSelect').value;
+    const en = document.getElementById('addEn').value.trim();
+    const it = document.getElementById('addIt').value.trim();
+    const example = document.getElementById('addExample').value.trim();
+
+    if (!en || !it) {
+      showToast('Inserisci almeno parola inglese e traduzione');
+      return;
+    }
+
+    state.cards.unshift({
+      id: uid(),
+      deckId,
+      en,
+      it,
+      example,
+      box: 0,
+      reviewSoon: false,
+      createdAt: Date.now(),
+      lastReviewedAt: 0
+    });
+
+    document.getElementById('addEn').value = '';
+    document.getElementById('addIt').value = '';
+    document.getElementById('addExample').value = '';
+
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    showToast('Parola salvata');
+  }
+
+  function addBulkCards() {
+    const deckId = document.getElementById('addDeckSelect').value;
+    const raw = document.getElementById('bulkWordsInput').value || '';
+    const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+
+    if (lines.length === 0) {
+      showToast('Incolla almeno una riga inglese=italiano');
+      return;
+    }
+
+    let added = 0;
+    let skipped = 0;
+
+    lines.forEach(line => {
+      const parts = line.split('=');
+      if (parts.length < 2) {
+        skipped++;
+        return;
+      }
+      const en = parts[0].trim();
+      const it = parts[1].trim();
+      const example = parts.slice(2).join('=').trim();
+
+      if (!en || !it) {
+        skipped++;
+        return;
+      }
+
+      const exists = state.cards.some(c =>
+        c.deckId === deckId && c.en.toLowerCase() === en.toLowerCase()
+      );
+      if (exists) {
+        skipped++;
+        return;
+      }
+
+      state.cards.unshift({
+        id: uid(),
+        deckId,
+        en,
+        it,
+        example,
+        box: 0,
+        reviewSoon: false,
+        createdAt: Date.now(),
+        lastReviewedAt: 0
+      });
+      added++;
+    });
+
+    if (added > 0) {
+      document.getElementById('bulkWordsInput').value = '';
+      saveState();
+      renderDecksList();
+      renderWordsList();
+    }
+
+    const msg = skipped > 0
+      ? `Aggiunte ${added} parole (${skipped} saltate/duplicate)`
+      : `Aggiunte ${added} parole`;
+    showToast(msg);
+  }
+
+  function toggleManageReviewFilter() {
+    manageOnlyReview = !manageOnlyReview;
+    const btn = document.getElementById('btnToggleReviewFilter');
+    btn.classList.toggle('btn-warn', manageOnlyReview);
+    btn.classList.toggle('btn-secondary', !manageOnlyReview);
+    btn.textContent = manageOnlyReview ? '✓ Solo da ripassare' : 'Solo da ripassare';
+    renderWordsList();
+  }
+
+  function toggleReviewFlag(cardId) {
+    const card = state.cards.find(c => c.id === cardId);
+    if (!card) return;
+    card.reviewSoon = !card.reviewSoon;
+    if (card.reviewSoon) card.box = 0;
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    showToast(card.reviewSoon ? 'Segnata da ripassare' : 'Rimossa da ripassare');
+  }
+
+  function deleteCardById(cardId) {
+    if (!confirm('Eliminare definitivamente questa parola?')) return;
+    state.cards = state.cards.filter(c => c.id !== cardId);
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    showToast('Parola eliminata');
+  }
+
+  function renderWordsList() {
+    const deckFilter = document.getElementById('manageDeckFilter').value;
+    let list = state.cards.slice();
+    if (deckFilter !== 'all') {
+      list = list.filter(c => c.deckId === deckFilter);
+    }
+    if (manageOnlyReview) {
+      list = list.filter(c => c.reviewSoon);
+    }
+
+    const container = document.getElementById('wordsList');
+    if (list.length === 0) {
+      container.innerHTML = `<p class="muted" style="text-align:center;">Nessuna parola trovata.</p>`;
+      return;
+    }
+
+    container.innerHTML = list.map(c => `
+      <div class="word-item">
+        <div class="row between" style="align-items:flex-start;">
+          <div style="flex:1; padding-right:8px;">
+            <div><strong>${escapeHtml(c.en)}</strong> → ${escapeHtml(c.it)}</div>
+            ${c.example ? `<div class="muted" style="font-style:italic; margin-top:3px;">${escapeHtml(c.example)}</div>` : ''}
+            <div class="row" style="margin-top:6px; gap:6px;">
+              <span class="badge">${escapeHtml(getDeckName(c.deckId))}</span>
+              <span class="badge">Box ${c.box || 0}</span>
+              ${c.reviewSoon ? `<span class="badge badge-review">Da ripassare</span>` : ''}
+            </div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button class="btn-secondary btn-sm btn-speak-word" data-card-id="${c.id}" type="button">🔊</button>
+            <button class="btn-warn btn-sm" onclick="toggleReviewFlag('${c.id}')" title="Ripassa">↻</button>
+            <button class="btn-danger btn-sm" onclick="deleteCardById('${c.id}')" title="Elimina">🗑</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    container.querySelectorAll('.btn-speak-word').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const card = state.cards.find(x => x.id === btn.dataset.cardId);
+        if (card) speakText(card.en);
+      });
+    });
+  }
+
+  function archiveCurrentCardRemember() {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+    const exists = rememberArchive.some(item => item.sourceCardId === card.id || (item.en.toLowerCase() === card.en.toLowerCase() && item.it.toLowerCase() === card.it.toLowerCase()));
+    if (!exists) {
+      rememberArchive.unshift({
+        id: uid(),
+        sourceCardId: card.id,
+        deckName: getDeckName(card.deckId),
+        en: card.en,
+        it: card.it,
+        example: card.example || '',
+        savedAt: Date.now()
+      });
+      saveState();
+      showToast('Archiviata tra le parole da ricordare');
+    } else {
+      showToast('È già tra le parole da ricordare');
+    }
+  }
+
+  function toggleRememberArchivePanel() {
+    rememberArchiveOpen = !rememberArchiveOpen;
+    renderRememberArchive();
+  }
+
+  function deleteRememberArchiveItem(itemId) {
+    rememberArchive = rememberArchive.filter(item => item.id !== itemId);
+    saveState();
+    showToast('Eliminata dalle parole da ricordare');
+  }
+
+  function renderRememberArchive() {
+    const btn = document.getElementById('btnToggleRememberArchive');
+    const listEl = document.getElementById('rememberArchiveList');
+    if (!btn || !listEl) return;
+
+    btn.textContent = `📌 Parole da ricordare (${rememberArchive.length})`;
+    listEl.classList.toggle('hidden', !rememberArchiveOpen);
+
+    if (!rememberArchiveOpen) return;
+
+    if (rememberArchive.length === 0) {
+      listEl.innerHTML = '<p class="muted" style="text-align:center; margin:0;">Nessuna parola archiviata da ricordare.</p>';
+      return;
+    }
+
+    listEl.innerHTML = rememberArchive.map(item => `
+      <div class="archive-item">
+        <div class="row between" style="align-items:flex-start;">
+          <div style="flex:1; padding-right:8px;">
+            <div><strong>${escapeHtml(item.en)}</strong> → ${escapeHtml(item.it)}</div>
+            ${item.example ? `<div class="muted" style="font-style:italic; margin-top:2px;">${escapeHtml(item.example)}</div>` : ''}
+            <div class="muted" style="font-size:0.78rem; margin-top:4px;">Contenitore: ${escapeHtml(item.deckName || 'Generale')}</div>
+          </div>
+          <div class="row" style="gap:6px;">
+            <button class="btn-secondary btn-sm btn-speak-archive" data-archive-id="${item.id}" type="button">🔊</button>
+            <button class="btn-danger btn-sm" onclick="deleteRememberArchiveItem('${item.id}')">🗑 Elimina</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.btn-speak-archive').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = rememberArchive.find(x => x.id === btn.dataset.archiveId);
+        if (item) speakText(item.en);
+      });
+    });
+  }
+
+  // --- ESERCIZIO / FLASHCARD ---
+  function getPracticePool() {
+    const deckId = document.getElementById('practiceDeckSelect').value;
+    const mode = document.getElementById('practiceModeSelect').value;
+    let pool = state.cards.slice();
+    if (deckId !== 'all') pool = pool.filter(c => c.deckId === deckId);
+    if (mode === 'review') pool = pool.filter(c => c.reviewSoon);
+    return pool;
+  }
+
+  function resetSessionAndPick() {
+    currentCardId = null;
+    updateHeaderCount();
+    pickNextCard();
+  }
+
+  function pickNextCard() {
+    const pool = getPracticePool();
+    const cardBox = document.getElementById('practiceCardContainer');
+    const emptyBox = document.getElementById('emptyPracticeCard');
+
+    if (pool.length === 0) {
+      cardBox.classList.add('hidden');
+      emptyBox.classList.remove('hidden');
+      const mode = document.getElementById('practiceModeSelect').value;
+      document.getElementById('emptyPracticeMsg').textContent =
+        mode === 'review'
+          ? 'Nessuna parola sbagliata o da ripassare in questo contenitore!'
+          : 'Nessuna parola o frase in questo contenitore.';
+      currentCardId = null;
+      return;
+    }
+
+    cardBox.classList.remove('hidden');
+    emptyBox.classList.add('hidden');
+
+    // Se tutte le parole del contenitore sono già state completate (box >= 4 e nessuna da ripassare),
+    // riproponile comunque in ciclo continuo (e con peso uniforme così tornano tutte).
+    const allCompleted = pool.every(c => (c.box || 0) >= 4 && !c.reviewSoon);
+    if (allCompleted && !window._completedCycleNotified) {
+      window._completedCycleNotified = true;
+      showToast('Contenitore completato: ripropongo le parole per il ripasso');
+    } else if (!allCompleted) {
+      window._completedCycleNotified = false;
+    }
+
+    // Selezione pesata: priorità a reviewSoon e box più bassi; a ciclo finito, ripasso uniforme
+    let candidates = pool.length > 1 ? pool.filter(c => c.id !== currentCardId) : pool;
+    const weighted = [];
+    candidates.forEach(c => {
+      if (allCompleted) {
+        weighted.push(c);
+        return;
+      }
+      const box = Math.max(0, Math.min(4, c.box || 0));
+      let weight = 5 - box; // box 0 -> 5, box 4 -> 1
+      if (c.reviewSoon) weight += 6;
+      for (let i = 0; i < weight; i++) weighted.push(c);
+    });
+
+    const chosen = weighted[Math.floor(Math.random() * weighted.length)] || candidates[0];
+    currentCardId = chosen.id;
+    renderCurrentCard(chosen);
+  }
+
+  function getPracticeDirection() {
+    const sel = document.getElementById('practiceDirectionSelect');
+    return sel ? sel.value : 'en-it';
+  }
+
+  function getCardSides(card) {
+    const dir = getPracticeDirection();
+    if (dir === 'it-en') {
+      return {
+        dir,
+        prompt: card.it,
+        answer: card.en,
+        guessLabel: 'Prova a scrivere la traduzione in inglese (facoltativo)',
+        guessPlaceholder: 'Scrivi qui il tuo tentativo in inglese...',
+        speakLang: 'en-US'
+      };
+    }
+    return {
+      dir,
+      prompt: card.en,
+      answer: card.it,
+      guessLabel: 'Prova a scrivere la traduzione in italiano (facoltativo)',
+      guessPlaceholder: 'Scrivi qui il tuo tentativo in italiano...',
+      speakLang: 'en-US'
+    };
+  }
+
+  function renderCurrentCard(card) {
+    const sides = getCardSides(card);
+    document.getElementById('cardDeckBadge').textContent = getDeckName(card.deckId);
+    document.getElementById('cardBoxBadge').textContent = `Box ${card.box || 0}`;
+    document.getElementById('cardReviewBadge').classList.toggle('hidden', !card.reviewSoon);
+
+    document.getElementById('cardEn').textContent = sides.prompt;
+    document.getElementById('cardIt').textContent = sides.answer;
+
+    const exWrap = document.getElementById('cardExampleWrap');
+    const btnTrSent = document.getElementById('btnTranslateSentence');
+    if (card.example && card.example.trim()) {
+      document.getElementById('cardExample').textContent = `"${card.example}"`;
+      exWrap.classList.remove('hidden');
+      btnTrSent.classList.remove('hidden');
+    } else {
+      exWrap.classList.add('hidden');
+      btnTrSent.classList.add('hidden');
+    }
+
+    const guessLabel = document.getElementById('guessLabel');
+    const guessInput = document.getElementById('guessInput');
+    const guessFeedback = document.getElementById('guessFeedback');
+    if (guessLabel) guessLabel.textContent = sides.guessLabel;
+    if (guessInput) {
+      guessInput.value = '';
+      guessInput.placeholder = sides.guessPlaceholder;
+      guessInput.setAttribute('lang', sides.dir === 'it-en' ? 'en' : 'it');
+    }
+    if (guessFeedback) {
+      guessFeedback.textContent = '';
+      guessFeedback.className = 'guess-feedback hidden';
+    }
+
+    const editBox = document.getElementById('editCardBox');
+    if (editBox) editBox.classList.add('hidden');
+
+    document.getElementById('guessWrap').classList.remove('hidden');
+    document.getElementById('answerSection').classList.add('hidden');
+    document.getElementById('btnShowAnswer').classList.remove('hidden');
+  }
+
+  function normalizeGuess(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s']/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function revealAnswer() {
+    const card = state.cards.find(c => c.id === currentCardId);
+    const guessInput = document.getElementById('guessInput');
+    const feedback = document.getElementById('guessFeedback');
+    const userGuess = guessInput ? guessInput.value.trim() : '';
+
+    if (card && feedback) {
+      if (userGuess) {
+        const sides = getCardSides(card);
+        const normGuess = normalizeGuess(userGuess);
+        const normTarget = normalizeGuess(sides.answer);
+        const options = sides.answer.split(/[\/;،,]/).map(s => normalizeGuess(s)).filter(Boolean);
+        const isMatch = normGuess === normTarget || options.includes(normGuess);
+
+        feedback.classList.remove('hidden', 'guess-ok', 'guess-diff');
+        if (isMatch) {
+          feedback.classList.add('guess-ok');
+          feedback.innerHTML = `<strong>Confronto:</strong> corrisponde al tuo tentativo ("${escapeHtml(userGuess)}").`;
+        } else {
+          feedback.classList.add('guess-diff');
+          feedback.innerHTML = `<strong>Tuo tentativo:</strong> "${escapeHtml(userGuess)}"<br><strong>Risposta salvata:</strong> "${escapeHtml(sides.answer)}"`;
+        }
+      } else {
+        feedback.className = 'guess-feedback hidden';
+        feedback.textContent = '';
+      }
+    }
+
+    document.getElementById('guessWrap').classList.add('hidden');
+    document.getElementById('btnShowAnswer').classList.add('hidden');
+    document.getElementById('answerSection').classList.remove('hidden');
+  }
+
+  function answerCard(result) {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+    card.lastReviewedAt = Date.now();
+    if (result === 'good') {
+      card.box = Math.min(4, (card.box || 0) + 1);
+      card.reviewSoon = false;
+      showToast(`Ottimo! Passata a Box ${card.box}`);
+    } else {
+      card.box = 0;
+      card.reviewSoon = true;
+      showToast('Segnata da ripassare (Box 0)');
+    }
+    saveState();
+    pickNextCard();
+  }
+
+  function toggleReviewFlagCurrent() {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+    card.reviewSoon = !card.reviewSoon;
+    if (card.reviewSoon) card.box = 0;
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    showToast(card.reviewSoon ? 'Aggiunta a Da ripassare' : 'Rimossa da Da ripassare');
+    pickNextCard();
+  }
+
+  function toggleEditCurrentCard(forceState) {
+    const card = state.cards.find(c => c.id === currentCardId);
+    const box = document.getElementById('editCardBox');
+    if (!card || !box) return;
+
+    const shouldOpen = typeof forceState === 'boolean' ? forceState : box.classList.contains('hidden');
+    if (!shouldOpen) {
+      box.classList.add('hidden');
+      return;
+    }
+
+    populateDeckSelects();
+    document.getElementById('editDeckSelect').value = card.deckId || state.decks[0]?.id || 'default';
+    document.getElementById('editEn').value = card.en || '';
+    document.getElementById('editIt').value = card.it || '';
+    document.getElementById('editExample').value = card.example || '';
+    box.classList.remove('hidden');
+  }
+
+  function saveCurrentCardEdit() {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+
+    const deckId = document.getElementById('editDeckSelect').value || card.deckId;
+    const en = document.getElementById('editEn').value.trim();
+    const it = document.getElementById('editIt').value.trim();
+    const example = document.getElementById('editExample').value.trim();
+
+    if (!en || !it) {
+      showToast('Inserisci almeno parola inglese e traduzione');
+      return;
+    }
+
+    card.deckId = deckId;
+    card.en = en;
+    card.it = it;
+    card.example = example;
+
+    saveState();
+    renderDecksList();
+    renderWordsList();
+    renderCurrentCard(card);
+    revealAnswer();
+    showToast('Scheda aggiornata');
+  }
+
+  function deleteCurrentCard() {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+    if (!confirm(`Eliminare definitivamente "${card.en}"?`)) return;
+    state.cards = state.cards.filter(c => c.id !== currentCardId);
+    saveState();
+    showToast('Parola eliminata');
+    pickNextCard();
+  }
+
+  // --- TRADUZIONE & AUDIO ---
+  function compareTranslation(type) {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+    const dir = getPracticeDirection();
+    let text = card.en;
+    let sl = 'en';
+    let tl = 'it';
+    if (type === 'sentence' && card.example) {
+      text = card.example;
+      sl = 'en';
+      tl = 'it';
+    } else if (dir === 'it-en') {
+      text = card.it;
+      sl = 'it';
+      tl = 'en';
+    }
+    const url = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${encodeURIComponent(text)}&op=translate`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  let _activeAudio = null;
+
+  const VOICE_STORAGE_KEY = STORAGE_KEY + '_preferred_voice';
+
+  function getEnglishVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    const voices = window.speechSynthesis.getVoices() || [];
+    return voices.filter(v => /^en/i.test(v.lang));
+  }
+
+  function pickEnglishVoice() {
+    const englishVoices = getEnglishVoices();
+    if (!englishVoices.length) return null;
+
+    const savedName = localStorage.getItem(VOICE_STORAGE_KEY);
+    if (savedName) {
+      const matched = englishVoices.find(v => v.name === savedName);
+      if (matched) return matched;
+    }
+
+    const femaleHint = /(samantha|karen|moira|tessa|serena|victoria|kate|allison|ava|susan|zoe|fiona|veena|sara|emily|emma|libby|sonia|natasha|aria|jenny|zira|hazel|heera|female|woman|girl|google us english|google uk english female)/i;
+    const maleHint = /(alex|daniel|fred|tom|oliver|arthur|gordon|lee|rishi|aaron|nicky|david|mark|george|ryan|guy|male|man|google uk english male)/i;
+
+    return (
+      englishVoices.find(v => /^en[-_](US|GB)/i.test(v.lang) && femaleHint.test(v.name) && !maleHint.test(v.name)) ||
+      englishVoices.find(v => femaleHint.test(v.name) && !maleHint.test(v.name)) ||
+      englishVoices.find(v => /^en[-_](US|GB)/i.test(v.lang) && !maleHint.test(v.name)) ||
+      englishVoices.find(v => /^en[-_](US|GB)/i.test(v.lang)) ||
+      englishVoices[0]
+    );
+  }
+
+  function populateVoiceSelect() {
+    const sel = document.getElementById('voiceSelect');
+    if (!sel) return;
+    const englishVoices = getEnglishVoices();
+    const savedName = localStorage.getItem(VOICE_STORAGE_KEY) || '';
+    const activeVoice = pickEnglishVoice();
+
+    if (!englishVoices.length) {
+      sel.innerHTML = '<option value="">Automatica (fallback audio)</option>';
+      return;
+    }
+
+    const options = ['<option value="">Automatica (femminile)</option>'].concat(
+      englishVoices.map(v => {
+        const selected = savedName && v.name === savedName ? ' selected' : '';
+        return `<option value="${escapeHtml(v.name)}"${selected}>${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
+      })
+    );
+    sel.innerHTML = options.join('');
+    if (!savedName && activeVoice) {
+      sel.value = '';
+    }
+  }
+
+  function onVoiceSelectChange() {
+    const sel = document.getElementById('voiceSelect');
+    if (!sel) return;
+    const val = sel.value;
+    if (val) {
+      localStorage.setItem(VOICE_STORAGE_KEY, val);
+      showToast('Voce salvata');
+      speakText('Hello, this is a voice test.');
+    } else {
+      localStorage.removeItem(VOICE_STORAGE_KEY);
+      showToast('Voce automatica ripristinata');
+    }
+  }
+
+  function playFallbackAudio(text) {
+    try {
+      if (_activeAudio) {
+        _activeAudio.pause();
+        _activeAudio = null;
+      }
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=en&q=${encodeURIComponent(clean)}`;
+      const audio = new Audio(url);
+      audio.play().catch(() => {
+        showToast('Audio non disponibile su questo dispositivo');
+      });
+      _activeAudio = audio;
+    } catch (e) {
+      showToast('Audio non disponibile');
+    }
+  }
+
+  function speakText(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+
+    if (_activeAudio) {
+      _activeAudio.pause();
+      _activeAudio = null;
+    }
+
+    if (!('speechSynthesis' in window)) {
+      playFallbackAudio(clean);
+      return;
+    }
+
+    const synth = window.speechSynthesis;
+    synth.cancel();
+
+    const u = new SpeechSynthesisUtterance(clean);
+    u.lang = 'en-US';
+    const voice = pickEnglishVoice();
+    if (voice) u.voice = voice;
+
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onerror = () => {
+      if (!started) playFallbackAudio(clean);
+    };
+
+    try {
+      synth.resume();
+      synth.speak(u);
+    } catch (e) {
+      playFallbackAudio(clean);
+      return;
+    }
+
+    // Su alcuni browser/WebView la coda non parte o salta l'evento
+    setTimeout(() => {
+      if (!started && !synth.speaking && !synth.pending) {
+        playFallbackAudio(clean);
+      }
+    }, 550);
+  }
+
+  function speakCurrent() {
+    const card = state.cards.find(c => c.id === currentCardId);
+    if (!card) return;
+    const dir = getPracticeDirection();
+    if (dir === 'it-en') {
+      speakText(card.en);
+      return;
+    }
+    speakText(card.example ? `${card.en}. ${card.example}` : card.en);
+  }
+
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', () => {
+      populateVoiceSelect();
+    });
+  }
+
+  // --- EXPORT / IMPORT JSON ---
+  function downloadJSON(data, filename) {
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function slugify(str) {
+    return String(str || 'contenitore')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'contenitore';
+  }
+
+  function exportAllJSON() {
+    const payload = {
+      type: 'ripasso_full_backup',
+      exportedAt: new Date().toISOString(),
+      decks: state.decks,
+      cards: state.cards
+    };
+    downloadJSON(payload, 'ripasso-inglese-completo.json');
+    showToast('Backup completo esportato');
+  }
+
+  function exportSingleDeckJSON(deckId) {
+    const deck = state.decks.find(d => d.id === deckId);
+    if (!deck) return;
+    const cards = state.cards.filter(c => c.deckId === deckId);
+    const payload = {
+      type: 'ripasso_single_deck',
+      exportedAt: new Date().toISOString(),
+      deck,
+      cards
+    };
+    downloadJSON(payload, `mazzo-${slugify(deck.name)}.json`);
+    showToast(`Esportato "${deck.name}"`);
+  }
+
+  function handleImportJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const data = JSON.parse(e.target.result);
+
+        // Caso 1: JSON singolo contenitore
+        if (data.type === 'ripasso_single_deck' && data.deck && Array.isArray(data.cards)) {
+          let targetDeck = state.decks.find(d => d.name.toLowerCase() === data.deck.name.toLowerCase());
+          if (!targetDeck) {
+            targetDeck = { id: uid(), name: data.deck.name };
+            state.decks.push(targetDeck);
+          }
+          let added = 0;
+          data.cards.forEach(c => {
+            const exists = state.cards.some(x =>
+              x.deckId === targetDeck.id && x.en.toLowerCase() === String(c.en || '').toLowerCase()
+            );
+            if (!exists && c.en && c.it) {
+              state.cards.push({
+                id: uid(),
+                deckId: targetDeck.id,
+                en: c.en,
+                it: c.it,
+                example: c.example || '',
+                box: c.box || 0,
+                reviewSoon: Boolean(c.reviewSoon),
+                createdAt: c.createdAt || Date.now(),
+                lastReviewedAt: c.lastReviewedAt || 0
+              });
+              added++;
+            }
+          });
+          saveState();
+          populateDeckSelects();
+          renderDecksList();
+          renderWordsList();
+          showToast(`Importato "${targetDeck.name}" (+${added} parole)`);
+        }
+        // Caso 2: Backup completo (decks + cards)
+        else if (Array.isArray(data.decks) && Array.isArray(data.cards)) {
+          const idMap = {};
+          data.decks.forEach(d => {
+            let existing = state.decks.find(x => x.name.toLowerCase() === String(d.name || '').toLowerCase());
+            if (!existing) {
+              existing = { id: uid(), name: d.name || 'Importato' };
+              state.decks.push(existing);
+            }
+            idMap[d.id] = existing.id;
+          });
+          let added = 0;
+          data.cards.forEach(c => {
+            const targetDeckId = idMap[c.deckId] || state.decks[0].id;
+            const exists = state.cards.some(x =>
+              x.deckId === targetDeckId && x.en.toLowerCase() === String(c.en || '').toLowerCase()
+            );
+            if (!exists && c.en && c.it) {
+              state.cards.push({
+                id: uid(),
+                deckId: targetDeckId,
+                en: c.en,
+                it: c.it,
+                example: c.example || '',
+                box: c.box || 0,
+                reviewSoon: Boolean(c.reviewSoon),
+                createdAt: c.createdAt || Date.now(),
+                lastReviewedAt: c.lastReviewedAt || 0
+              });
+              added++;
+            }
+          });
+          saveState();
+          populateDeckSelects();
+          renderDecksList();
+          renderWordsList();
+          showToast(`Backup importato (+${added} parole)`);
+        } else {
+          showToast('Formato JSON non riconosciuto');
+        }
+      } catch (err) {
+        showToast('Errore nella lettura del file JSON');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+
+  // --- REGOLE DI GRAMMATICA (da tenses_table.pdf) ---
+  const QUIZ_URL = 'https://www.insegnanti-inglese.it/risorse/quiz-inglese/';
+
+  const GRAMMAR_TENSES = [
+    {
+      group: 'present',
+      name: 'Simple Present',
+      signals: ['every day', 'sometimes', 'always', 'often', 'usually', 'seldom', 'never', 'first... then'],
+      use: 'Azioni ripetute, frequenza, sequenze, verità generali, verbi di stato (love, hate, think), orari/programmi futuri.',
+      form: 'infinitive (he/she/it: infinitive + s)',
+      aff: 'I work. / He works. / I go. / He goes.',
+      affIt: 'Io lavoro. / Lui lavora. / Io vado. / Lui va.',
+      neg: "I don't work. / He doesn't work. / I don't go. / He doesn't go.",
+      negIt: 'Io non lavoro. / Lui non lavora. / Io non vado. / Lui non va.',
+      int: 'Do I work? / Does he work? / Do I go? / Does he go?',
+      intIt: 'Lavoro? / Lavora lui? / Vado? / Va lui?'
+    },
+    {
+      group: 'present',
+      name: 'Present Progressive (Continuous)',
+      signals: ['now', 'at the moment', 'Look!', 'Listen!'],
+      use: 'Azione in corso mentre si parla o nel periodo attuale; futuro con piani già fissati/organizzati.',
+      form: 'be (am/are/is) + infinitive + ing',
+      aff: "I'm working. / He's working. / I'm going. / He's going.",
+      affIt: 'Sto lavorando. / Sta lavorando. / Sto andando. / Sta andando.',
+      neg: "I'm not working. / He isn't working. / I'm not going. / He isn't going.",
+      negIt: 'Non sto lavorando. / Non sta lavorando. / Non sto andando. / Non sta andando.',
+      int: 'Am I working? / Is he working? / Am I going? / Is he going?',
+      intIt: 'Sto lavorando? / Sta lavorando? / Sto andando? / Sta andando?'
+    },
+    {
+      group: 'past',
+      name: 'Simple Past',
+      signals: ['last ...', 'ago', 'in 1990', 'yesterday'],
+      use: 'Azione conclusa nel passato, spesso legata a un riferimento temporale senza legame col presente.',
+      form: 'regolari: infinitive + ed · irregolari: 2ª colonna',
+      aff: 'I worked. / He worked. / I went. / He went.',
+      affIt: 'Ho lavorato. / Ha lavorato. / Sono andato. / È andato.',
+      neg: "I didn't work. / He didn't work. / I didn't go. / He didn't go.",
+      negIt: 'Non ho lavorato. / Non ha lavorato. / Non sono andato. / Non è andato.',
+      int: 'Did I work? / Did he work? / Did I go? / Did he go?',
+      intIt: 'Ho lavorato? / Ha lavorato? / Sono andato? / È andato?'
+    },
+    {
+      group: 'past',
+      name: 'Past Progressive (Continuous)',
+      signals: ['while'],
+      use: 'Azione in svolgimento in un momento del passato (senza indicare se è finita) o interrotta da un’altra azione.',
+      form: 'was/were + infinitive + ing',
+      aff: 'I was working. / He was working. / I was going. / He was going.',
+      affIt: 'Stavo lavorando. / Stava lavorando. / Stavo andando. / Stava andando.',
+      neg: "I wasn't working. / He wasn't working. / I wasn't going. / He wasn't going.",
+      negIt: 'Non stavo lavorando. / Non stava lavorando. / Non stavo andando. / Non stava andando.',
+      int: 'Was I working? / Was he working? / Was I going? / Was he going?',
+      intIt: 'Stavo lavorando? / Stava lavorando? / Stavo andando? / Stava andando?'
+    },
+    {
+      group: 'present',
+      name: 'Simple Present Perfect',
+      signals: ['just', 'yet', 'never', 'ever', 'already', 'so far', 'up to now', 'since', 'for', 'recently'],
+      use: 'Evento passato con legame col presente oppure azione iniziata nel passato che continua fino ad ora.',
+      form: 'have/has + past participle (3ª colonna o +ed)',
+      aff: 'I have worked. / He has worked. / I have gone. / He has gone.',
+      affIt: 'Ho lavorato. / Ha lavorato. / Sono andato. / È andato.',
+      neg: "I haven't worked. / He hasn't worked. / I haven't gone. / He hasn't gone.",
+      negIt: 'Non ho lavorato. / Non ha lavorato. / Non sono andato. / Non è andato.',
+      int: 'Have I worked? / Has he worked? / Have I gone? / Has he gone?',
+      intIt: 'Ho lavorato? / Ha lavorato? / Sono andato? / È andato?'
+    },
+    {
+      group: 'present',
+      name: 'Present Perfect Progressive',
+      signals: ['all day', 'the whole day', 'how long', 'since', 'for'],
+      use: 'Azione iniziata nel passato e appena terminata, oppure durata fino ad ora con enfasi sul tempo trascorso.',
+      form: 'have/has + been + infinitive + ing',
+      aff: 'I have been working. / He has been working. / I have been going. / He has been going.',
+      affIt: 'Lavoro da tempo. / Lavora da tempo. / Vado da tempo. / Va da tempo.',
+      neg: "I haven't been working. / He hasn't been working. / I haven't been going. / He hasn't been going.",
+      negIt: 'Non lavoro da tempo. / Non lavora da tempo. / Non vado da tempo. / Non va da tempo.',
+      int: 'Have I been working? / Has he been working? / Have I been going? / Has he been going?',
+      intIt: 'Lavoro da tempo? / Lavora da tempo? / Vado da tempo? / Va da tempo?'
+    },
+    {
+      group: 'past',
+      name: 'Simple Past Perfect',
+      signals: ['already', 'just', 'never'],
+      use: 'In un racconto al passato, indica l’azione avvenuta prima di un’altra azione al Simple Past.',
+      form: 'had + past participle',
+      aff: 'I had worked. / He had worked. / I had gone. / He had gone.',
+      affIt: 'Avevo lavorato. / Aveva lavorato. / Ero andato. / Era andato.',
+      neg: "I hadn't worked. / He hadn't worked. / I hadn't gone. / He hadn't gone.",
+      negIt: 'Non avevo lavorato. / Non aveva lavorato. / Non ero andato. / Non era andato.',
+      int: 'Had I worked? / Had he worked? / Had I gone? / Had he gone?',
+      intIt: 'Avevo lavorato? / Aveva lavorato? / Ero andato? / Era andato?'
+    },
+    {
+      group: 'past',
+      name: 'Past Perfect Progressive',
+      signals: ['how long', 'since', 'for'],
+      use: 'Equivalente al passato del Present Perfect Progressive: durata di un’azione prima di un altro evento passato.',
+      form: 'had + been + infinitive + ing',
+      aff: 'I had been working. / He had been working. / I had been going. / He had been going.',
+      affIt: 'Lavoravo da tempo. / Lavorava da tempo. / Andavo da tempo. / Andava da tempo.',
+      neg: "I hadn't been working. / He hadn't been working. / I hadn't been going. / He hadn't been going.",
+      negIt: 'Non lavoravo da tempo. / Non lavorava da tempo. / Non andavo da tempo. / Non andava da tempo.',
+      int: 'Had I been working? / Had he been working? / Had I been going? / Had he been going?',
+      intIt: 'Lavoravo da tempo? / Lavorava da tempo? / Andavo da tempo? / Andava da tempo?'
+    },
+    {
+      group: 'future',
+      name: 'will - future',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Previsioni sul futuro, decisioni spontanee al momento di parlare, frase principale del periodo ipotetico di tipo I.',
+      form: 'will + infinitive',
+      aff: "I'll work. / He'll work. / I'll go. / He'll go.",
+      affIt: 'Lavorerò. / Lavorerà. / Andrò. / Andrà.',
+      neg: "I won't work. / He won't work. / I won't go. / He won't go.",
+      negIt: 'Non lavorerò. / Non lavorerà. / Non andrò. / Non andrà.',
+      int: 'Will I work? / Will he work? / Will I go? / Will he go?',
+      intIt: 'Lavorerò? / Lavorerà? / Andrò? / Andrà?'
+    },
+    {
+      group: 'future',
+      name: 'going to - future',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Intenzioni o decisioni già prese per il futuro; previsioni basate su ciò che si ritiene accadrà.',
+      form: 'be (am/are/is) + going to + infinitive',
+      aff: "I'm going to work. / He's going to work. / I'm going to go. / He's going to go.",
+      affIt: 'Ho intenzione di lavorare. / Ha intenzione di lavorare. / Sto per andare. / Sta per andare.',
+      neg: "I'm not going to work. / He's not going to work. / I'm not going to go. / He's not going to go.",
+      negIt: 'Non ho intenzione di lavorare. / Non ha intenzione di lavorare. / Non sto per andare. / Non sta per andare.',
+      int: 'Am I going to work? / Is he going to work? / Am I going to go? / Is he going to go?',
+      intIt: 'Ho intenzione di lavorare? / Ha intenzione di lavorare? / Sto per andare? / Sta per andare?'
+    },
+    {
+      group: 'future',
+      name: 'Future Progressive',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Azione in corso in un momento futuro (iniziata prima) oppure eventi che accadono per normale abitudine.',
+      form: 'will + be + infinitive + ing',
+      aff: "I'll be working. / He'll be working. / I'll be going. / He'll be going.",
+      affIt: 'Starò lavorando. / Starà lavorando. / Starò andando. / Starà andando.',
+      neg: "I won't be working. / He won't be working. / I won't be going. / He won't be going.",
+      negIt: 'Non starò lavorando. / Non starà lavorando. / Non starò andando. / Non starà andando.',
+      int: 'Will I be working? / Will he be working? / Will I be going? / Will he be going?',
+      intIt: 'Starò lavorando? / Starà lavorando? / Starò andando? / Starà andando?'
+    },
+    {
+      group: 'future',
+      name: 'Future Perfect Simple',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Azione che sarà già completata prima di un determinato momento futuro.',
+      form: 'will + have + past participle',
+      aff: "I'll have worked. / He'll have worked. / I'll have gone. / He'll have gone.",
+      affIt: 'Avrò lavorato. / Avrà lavorato. / Sarò andato. / Sarà andato.',
+      neg: "I won't have worked. / He won't have worked. / I won't have gone. / He won't have gone.",
+      negIt: 'Non avrò lavorato. / Non avrà lavorato. / Non sarò andato. / Non sarà andato.',
+      int: 'Will I have worked? / Will he have worked? / Will I have gone? / Will he have gone?',
+      intIt: 'Avrò lavorato? / Avrà lavorato? / Sarò andato? / Sarà andato?'
+    },
+    {
+      group: 'future',
+      name: 'Future Perfect Progressive',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Come il Future Perfect Simple, ma con enfasi sulla durata dell’azione fino a un momento futuro.',
+      form: 'will + have + been + infinitive + ing',
+      aff: "I'll have been working. / He'll have been working. / I'll have been going. / He'll have been going.",
+      affIt: 'Starò lavorando da tempo. / Starà lavorando da tempo. / Starò andando da tempo. / Starà andando da tempo.',
+      neg: "I won't have been working. / He won't have been working. / I won't have been going. / He won't have been going.",
+      negIt: 'Non starò lavorando da tempo. / Non starà lavorando da tempo. / Non starò andando da tempo. / Non starà andando da tempo.',
+      int: 'Will I have been working? / Will he have been working? / Will I have been going? / Will he have been going?',
+      intIt: 'Starò lavorando da tempo? / Starà lavorando da tempo? / Starò andando da tempo? / Starà andando da tempo?'
+    },
+    {
+      group: 'conditional',
+      name: 'Conditional Simple / Progressive',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Situazioni ipotetiche possibili (periodo ipotetico di tipo II); la forma Progressive enfatizza la durata.',
+      form: 'would + infinitive · Prog: would + be + infinitive + ing',
+      aff: 'I would work. / He would go. / He would be working.',
+      affIt: 'Lavorerei. / Andrebbe. / Starebbe lavorando.',
+      neg: "I wouldn't work. / He wouldn't go. / I wouldn't be working.",
+      negIt: 'Non lavorerei. / Non andrebbe. / Non starei lavorando.',
+      int: 'Would I work? / Would he go? / Would I be working?',
+      intIt: 'Lavorerei? / Andrebbe? / Starei lavorando?'
+    },
+    {
+      group: 'conditional',
+      name: 'Conditional Perfect / Progressive',
+      signals: ['(nessuna parola segnale fissa nel PDF)'],
+      use: 'Situazioni passate non realizzate (periodo ipotetico di tipo III); la forma Progressive enfatizza la durata.',
+      form: 'would + have + past participle · Prog: would + have + been + ing',
+      aff: 'I would have worked. / I would have gone. / I would have been working.',
+      affIt: 'Avrei lavorato. / Sarei andato. / Sarei stato a lavorare.',
+      neg: "I wouldn't have worked. / I wouldn't have gone. / I wouldn't have been working.",
+      negIt: 'Non avrei lavorato. / Non sarei andato. / Non sarei stato a lavorare.',
+      int: 'Would I have worked? / Would I have gone? / Would I have been working?',
+      intIt: 'Avrei lavorato? / Sarei andato? / Sarei stato a lavorare?'
+    }
+  ];
+
+  const MODAL_VERBS = [
+    {
+      group: 'modals',
+      name: 'can',
+      signals: ['ability', 'permission', 'request', 'possibility'],
+      use: 'Capacità/abilità presente, permesso informale, richiesta o possibilità generale.',
+      form: 'can + base verb (invariabile alla 3ª persona)',
+      aff: 'I can swim. / She can drive.',
+      affIt: 'So nuotare. / Lei sa guidare.',
+      neg: "I can't swim. / She cannot drive.",
+      negIt: 'Non so nuotare. / Lei non sa guidare.',
+      int: 'Can you swim? / Can she drive?',
+      intIt: 'Sai nuotare? / Sa guidare?'
+    },
+    {
+      group: 'modals',
+      name: 'could',
+      signals: ['past ability', 'polite request', 'possibility'],
+      use: 'Capacità al passato, richiesta educata o ipotesi/possibilità incerta.',
+      form: 'could + base verb',
+      aff: 'I could run fast. / It could rain.',
+      affIt: 'Sapevo correre veloce. / Potrebbe piovere.',
+      neg: "I couldn't find it.",
+      negIt: 'Non riuscivo a trovarlo.',
+      int: 'Could you help me?',
+      intIt: 'Potresti aiutarmi?'
+    },
+    {
+      group: 'modals',
+      name: 'may / might',
+      signals: ['permission', 'uncertain possibility'],
+      use: 'Permesso formale (may) o possibilità incerta/remota (may/might).',
+      form: 'may / might + base verb',
+      aff: 'May I come in? / He might be late.',
+      affIt: 'Posso entrare? / Potrebbe essere in ritardo.',
+      neg: "It may not work. / She might not come.",
+      negIt: 'Potrebbe non funzionare. / Potrebbe non venire.',
+      int: 'May I sit here?',
+      intIt: 'Posso sedermi qui?'
+    },
+    {
+      group: 'modals',
+      name: 'must',
+      signals: ['obligation', 'strong deduction'],
+      use: 'Obbligo forte/personale o deduzione logica al presente.',
+      form: 'must + base verb (al passato: had to)',
+      aff: 'You must wear a seatbelt. / She must be tired.',
+      affIt: 'Devi allacciare la cintura. / Deve essere stanca.',
+      neg: "You mustn't park here. (divieto)",
+      negIt: 'Non devi parcheggiare qui. (divieto)',
+      int: 'Must I sign this?',
+      intIt: 'Devo firmare questo?'
+    },
+    {
+      group: 'modals',
+      name: 'have to / don’t have to',
+      signals: ['external rule', 'no obligation'],
+      use: 'Obbligo esterno/regola (have to); assenza di obbligo nella forma negativa (don’t have to).',
+      form: 'have/has to + base verb (usa do/does/did)',
+      aff: 'I have to work on Saturday.',
+      affIt: 'Devo lavorare sabato.',
+      neg: "You don't have to hurry.",
+      negIt: 'Non devi avere fretta.',
+      int: 'Do you have to leave now?',
+      intIt: 'Devi andare via ora?'
+    },
+    {
+      group: 'modals',
+      name: 'should / ought to',
+      signals: ['advice', 'recommendation', 'duty'],
+      use: 'Consiglio, raccomandazione o dovere morale.',
+      form: 'should / ought to + base verb',
+      aff: 'You should rest. / We ought to help.',
+      affIt: 'Dovresti riposare. / Dovremmo aiutare.',
+      neg: "You shouldn't skip breakfast.",
+      negIt: 'Non dovresti saltare la colazione.',
+      int: 'Should I call him?',
+      intIt: 'Dovrei chiamarlo?'
+    },
+    {
+      group: 'modals',
+      name: 'will / would',
+      signals: ['future/offer', 'polite request', 'conditional'],
+      use: 'Intenzione/offerta/previsione (will); richiesta cortese, abitudine passata o condizionale (would).',
+      form: 'will / would + base verb',
+      aff: "I'll help you. / Would you like tea?",
+      affIt: 'Ti aiuto io. / Vorresti del tè?',
+      neg: "I won't forget. / I wouldn't do that.",
+      negIt: 'Non dimenticherò. / Non lo farei.',
+      int: 'Will you be there? / Would you mind?',
+      intIt: 'Ci sarai? / Ti dispiacerebbe?'
+    },
+    {
+      group: 'modals',
+      name: 'shall',
+      signals: ['offers', 'suggestions (I/we)'],
+      use: 'Offerte o proposte con I/we (inglese formale/britannico).',
+      form: 'shall + base verb',
+      aff: 'Shall we start? / I shall return.',
+      affIt: 'Cominciamo? / Tornerò.',
+      neg: "We shan't be long.",
+      negIt: 'Non faremo tardi.',
+      int: 'Shall I open the window?',
+      intIt: 'Apro la finestra?'
+    }
+  ];
+
+  let grammarFilter = 'all';
+
+  function setGrammarFilter(filter) {
+    grammarFilter = filter;
+    document.querySelectorAll('.chip-btn[data-gfilter]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-gfilter') === filter);
+    });
+    renderGrammarTable();
+  }
+
+  function openTenseQuiz() {
+    window.open(QUIZ_URL, '_blank', 'noopener,noreferrer');
+  }
+
+  function renderGrammarTable() {
+    const listEl = document.getElementById('grammarList');
+    if (!listEl) return;
+    const q = (document.getElementById('grammarSearch')?.value || '').trim().toLowerCase();
+
+    const allItems = [...GRAMMAR_TENSES, ...MODAL_VERBS];
+    const filtered = allItems.filter(t => {
+      if (grammarFilter !== 'all' && t.group !== grammarFilter) return false;
+      if (!q) return true;
+      const hay = [t.name, t.use, t.form, t.aff, t.neg, t.int, ...(t.signals || [])].join(' ').toLowerCase();
+      return hay.includes(q);
+    });
+
+    if (filtered.length === 0) {
+      listEl.innerHTML = '<div class="card"><p class="muted" style="text-align:center;">Nessun tempo trovato per questo filtro.</p></div>';
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(t => `
+      <div class="tense-card">
+        <div class="row between">
+          <div class="tense-title">${escapeHtml(t.name)}</div>
+          <div class="row" style="gap:6px;">
+            <button class="btn-secondary btn-sm btn-speak-grammar" data-speak-text="${escapeHtml(t.aff.split('/')[0].trim())}" type="button">🔊</button>
+            <button class="btn-primary btn-sm" onclick="openTenseQuiz()">📝 Quiz</button>
+          </div>
+        </div>
+        <div class="tense-meta"><strong>Uso:</strong> ${escapeHtml(t.use)}</div>
+        <div class="tense-meta"><strong>Struttura:</strong> <code>${escapeHtml(t.form)}</code></div>
+        <div class="signal-list">
+          ${(t.signals || []).map(s => `<span class="signal-pill">${escapeHtml(s)}</span>`).join('')}
+        </div>
+        <div class="tense-grid">
+          <div class="tense-box"><strong>Affermativa:</strong> ${escapeHtml(t.aff)}${t.affIt ? ` <span class="muted">(${escapeHtml(t.affIt)})</span>` : ''}</div>
+          <div class="tense-box"><strong>Negativa:</strong> ${escapeHtml(t.neg)}${t.negIt ? ` <span class="muted">(${escapeHtml(t.negIt)})</span>` : ''}</div>
+          <div class="tense-box"><strong>Interrogativa:</strong> ${escapeHtml(t.int)}${t.intIt ? ` <span class="muted">(${escapeHtml(t.intIt)})</span>` : ''}</div>
+        </div>
+      </div>
+    `).join('');
+
+    listEl.querySelectorAll('.btn-speak-grammar').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const txt = btn.dataset.speakText || '';
+        if (txt) speakText(txt);
+      });
+    });
+  }
+
+  // Avvio
+  loadState();
+  populateDeckSelects();
+  populateVoiceSelect();
+  updateHeaderCount();
+  pickNextCard();
+</script>
+</body>
+</html>
